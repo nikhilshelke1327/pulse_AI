@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FedEx PulseAI · Customer Intelligence & Forecasting Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css">
+<style>
+:root {
+  --p: #4D148C;
+  --p-dark: #3a0f6b;
+  --p-faint: #f3eefa;
+  --p-subtle: #e4d0f5;
+  --o: #FF6200;
+  --o-light: #fff0e6;
+  --o-dark: #cc4e00;
+  --w: #fff;
+  --g50: #f9f9f9;
+  --g100: #f1f1f1;
+  --g200: #e3e3e3;
+  --g300: #cacaca;
+  --g400: #a8a8a8;
+  --g500: #868686;
+  --g600: #616161;
+  --g800: #333;
+  --g900: #1a1a1a;
+  --green: #0d7a45;
+  --gl: #e4f5ed;
+  --red: #c0392b;
+  --rl: #fdecea;
+  --blue: #1565c0;
+  --bl: #e3eefa;
+  --amber: #92400e;
+  --al: #fef3c7;
+  --teal: #0f766e;
+  --tl: #e0f7f4;
+  --r4: 4px; --r8: 8px; --r12: 12px; --r16: 16px;
+  --s1: 0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --s2: 0 4px 14px rgba(0,0,0,.09),0 2px 4px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;font-size:14px;color:var(--g900);background:var(--g50);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{height:54px;background:var(--p);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:200;box-shadow:var(--s2)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{font-size:21px;font-weight:700;letter-spacing:-.5px}
+.logo-mark .fed{color:#fff}.logo-mark .ex{color:var(--o)}
+.logo-divider{width:1px;height:20px;background:rgba(255,255,255,.25)}
+.logo-product{font-size:13px;font-weight:600;color:rgba(255,255,255,.9)}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.55);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 11px;font-size:11px;color:rgba(255,255,255,.9);font-weight:500}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 2px rgba(46,204,113,.3)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--o);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.topbar-user{font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-columns:224px 1fr;min-height:calc(100vh - 54px)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:#fff;border-right:1px solid var(--g200);display:flex;flex-direction:column;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto}
+.sb-section{padding:14px 16px 4px;font-size:10px;font-weight:700;color:var(--g400);letter-spacing:.08em;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 16px;font-size:13px;cursor:pointer;color:var(--g600);border-left:3px solid transparent;transition:all .15s;user-select:none}
+.nav:hover{background:var(--p-faint);color:var(--p);border-left-color:var(--p-subtle)}
+.nav.on{background:var(--p-faint);color:var(--p);border-left-color:var(--p);font-weight:600}
+.nav i{font-size:17px;flex-shrink:0}
+.sb-divider{height:1px;background:var(--g100);margin:8px 0}
+.sb-footer{margin-top:auto;padding:12px 16px;font-size:11px;color:var(--g400);border-top:1px solid var(--g100)}
+.sb-footer strong{color:var(--g600);display:block;margin-bottom:2px}
+
+/* ── MAIN ── */
+.main{overflow-y:auto}
+.view{display:none}.view.on{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{background:#fff;border-bottom:1px solid var(--g200);padding:16px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ph-title{font-size:17px;font-weight:700;color:var(--g900)}
+.ph-sub{font-size:12px;color:var(--g500);margin-top:3px}
+.ph-actions{display:flex;gap:8px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r8);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:all .15s}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{background:var(--p-dark)}
+.btn-o{background:var(--o);color:#fff}.btn-o:hover{background:var(--o-dark)}
+.btn-ghost{background:#fff;color:var(--p);border:1.5px solid var(--p)}.btn-ghost:hover{background:var(--p-faint)}
+
+/* ── CONTENT ── */
+.pc{padding:18px 22px}
+
+/* ── METRIC CARDS ── */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.mc{background:#fff;border:1px solid var(--g200);border-radius:var(--r12);padding:15px 16px;box-shadow:var(--s1);position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.mc.cp::before{background:var(--p)}.mc.co::before{background:var(--o)}
+.mc.cg::before{background:var(--green)}.mc.cb::before{background:var(--blue)}
+.mc.ct::before{background:var(--teal)}
+.mc-icon{width:32px;height:32px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.ic-p{background:var(--p-faint);color:var(--p)}.ic-o{background:var(--o-light);color:var(--o-dark)}
+.ic-g{background:var(--gl);color:var(--green)}.ic-b{background:var(--bl);color:var(--blue)}
+.ic-t{background:var(--tl);color:var(--teal)}
+.mc-val{font-size:22px;font-weight:700;color:var(--g900);line-height:1}
+.mc-label{font-size:11px;color:var(--g500);margin-top:4px;font-weight:500}
+.mc-delta{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;margin-top:7px;padding:2px 7px;border-radius:20px}
+.up{background:var(--gl);color:var(--green)}.dn{background:var(--rl);color:var(--red)}.nt{background:var(--g100);color:var(--g600)}
+
+/* ── GRID ── */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.cgrid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.cfull{margin-bottom:14px}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid var(--g200);border-radius:var(--r12);box-shadow:var(--s1);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--g100)}
+.ct{font-size:13px;font-weight:600;color:var(--g900)}
+.cs{font-size:11px;color:var(--g500);margin-top:2px}
+.ca{font-size:11px;color:var(--p);cursor:pointer;font-weight:600}
+.cb2{padding:14px 16px}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.02em}
+.ts{background:var(--gl);color:var(--green)}.tw{background:var(--al);color:var(--amber)}
+.ti{background:var(--bl);color:var(--blue)}.tp{background:var(--p-faint);color:var(--p)}
+.to{background:var(--o-light);color:var(--o-dark)}.tr{background:var(--rl);color:var(--red)}
+.tt{background:var(--tl);color:var(--teal)}
+
+/* ── BARS ── */
+.br{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.br:last-child{margin-bottom:0}
+.bl2{font-size:12px;color:var(--g600);width:100px;flex-shrink:0}
+.bt{flex:1;height:8px;background:var(--g100);border-radius:4px;overflow:hidden}
+.bf{height:100%;border-radius:4px}
+.bv{font-size:12px;font-weight:600;color:var(--g700);width:42px;text-align:right;flex-shrink:0}
+
+/* ── FORECAST BARS ── */
+.fr{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.fl{font-size:12px;color:var(--g600);width:36px;flex-shrink:0;font-weight:500}
+.ft{flex:1;height:10px;background:var(--g100);border-radius:5px;overflow:hidden}
+.ff{height:100%;border-radius:5px}
+.fv{font-size:12px;font-weight:600;color:var(--g700);width:58px;text-align:right;flex-shrink:0}
+
+/* ── INSIGHT ROWS ── */
+.ir{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--g100);font-size:12px;line-height:1.55}
+.ir:last-child{border-bottom:none;padding-bottom:0}
+.ii{font-size:18px;flex-shrink:0;margin-top:1px}
+.ic2{flex:1}
+.it{font-weight:600;color:var(--g900);font-size:12px;margin-bottom:2px}
+.id{color:var(--g600)}
+
+/* ── MODEL CARD ── */
+.model-card{border:1px solid var(--g200);border-radius:var(--r8);padding:12px 14px;margin-bottom:10px;position:relative}
+.model-card:last-child{margin-bottom:0}
+.model-name{font-size:13px;font-weight:600;color:var(--g900);margin-bottom:4px}
+.model-meta{font-size:11px;color:var(--g500);margin-bottom:8px}
+.model-bar-wrap{display:flex;align-items:center;gap:8px}
+.model-bar-track{flex:1;height:6px;background:var(--g100);border-radius:3px;overflow:hidden}
+.model-bar-fill{height:100%;border-radius:3px}
+.model-pct{font-size:12px;font-weight:700;width:36px;text-align:right}
+.model-status{position:absolute;top:12px;right:14px}
+
+/* ── CHAT ── */
+.agent-hdr{background:var(--p);padding:13px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--p-dark)}
+.agent-hdr-title{font-size:13px;font-weight:700;color:#fff}
+.agent-hdr-sub{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
+.agent-live{margin-left:auto;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(46,204,113,.2);color:#2ecc71;border:1px solid rgba(46,204,113,.4);letter-spacing:.04em}
+.chat-area{min-height:200px;max-height:280px;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:11px;background:var(--g50)}
+.mw{display:flex;flex-direction:column}.mw.u{align-items:flex-end}
+.ms{font-size:10px;font-weight:700;color:var(--g400);margin-bottom:3px;letter-spacing:.04em;text-transform:uppercase}
+.mw.u .ms{text-align:right}
+.msg{max-width:78%;padding:9px 12px;border-radius:var(--r8);font-size:13px;line-height:1.55}
+.msg.a{background:#fff;color:var(--g700);border:1px solid var(--g200);border-bottom-left-radius:2px;box-shadow:var(--s1)}
+.msg.u2{background:var(--p);color:#fff;border-bottom-right-radius:2px}
+.msg strong{font-weight:700}.msg.a strong{color:var(--p)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-top:1px solid var(--g200);background:#fff}
+.chip{font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;border:1.5px solid var(--p);cursor:pointer;color:var(--p);background:#fff;transition:all .15s;font-family:inherit}
+.chip:hover{background:var(--p);color:#fff}
+.chat-input-row{display:flex;gap:9px;padding:10px 16px;border-top:1px solid var(--g200);background:#fff}
+.cinput{flex:1;font-size:13px;padding:8px 12px;border-radius:var(--r8);border:1.5px solid var(--g200);background:var(--g50);color:var(--g900);font-family:inherit;outline:none;transition:border-color .15s}
+.cinput:focus{border-color:var(--p);background:#fff}
+.csend{padding:8px 16px;background:var(--p);color:#fff;border:none;border-radius:var(--r8);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:background .15s}
+.csend:hover{background:var(--p-dark)}
+
+/* ── SCENARIO CARDS ── */
+.sc-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--g100)}
+.sc-row:last-child{border-bottom:none;padding-bottom:0}
+.sc-icon{width:32px;height:32px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sc-label{font-size:12px;font-weight:700;color:var(--g900);margin-bottom:3px}
+.sc-detail{font-size:12px;color:var(--g600)}
+
+/* ── TIMELINE ── */
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item::before{content:'';position:absolute;left:15px;top:28px;bottom:0;width:1px;background:var(--g200)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:2px solid var(--g200);background:#fff}
+.tl-dot.done{background:var(--p);border-color:var(--p);color:#fff}
+.tl-dot.now{background:var(--o);border-color:var(--o);color:#fff}
+.tl-dot.next{background:#fff;border-color:var(--g300);color:var(--g400)}
+.tl-content{flex:1;padding-top:4px}
+.tl-title{font-size:13px;font-weight:600;color:var(--g900)}
+.tl-sub{font-size:11px;color:var(--g500);margin-top:2px}
+
+/* ── BRIEF / MEMO ── */
+.memo{background:#fff;border:1px solid var(--g200);border-radius:var(--r12);padding:24px 28px;max-width:680px;box-shadow:var(--s1)}
+.memo-header{border-bottom:2px solid var(--p);padding-bottom:14px;margin-bottom:16px}
+.memo-fedex{font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:2px}
+.memo-fedex .fed{color:var(--p)}.memo-fedex .ex{color:var(--o)}
+.memo-type{font-size:11px;font-weight:700;color:var(--g500);letter-spacing:.08em;text-transform:uppercase}
+.memo-title{font-size:16px;font-weight:700;color:var(--g900);margin-top:10px}
+.memo-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;font-size:12px;color:var(--g600)}
+.memo-meta span{display:block}
+.memo-meta strong{color:var(--g900)}
+.memo-section{margin-bottom:16px}
+.memo-section-title{font-size:12px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--p-subtle)}
+.memo-body{font-size:13px;color:var(--g700);line-height:1.7}
+.memo-body p{margin-bottom:8px}.memo-body p:last-child{margin-bottom:0}
+.memo-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.memo-kpi-item{background:var(--p-faint);border-radius:var(--r8);padding:10px;text-align:center}
+.memo-kpi-val{font-size:18px;font-weight:700;color:var(--p)}
+.memo-kpi-label{font-size:10px;color:var(--g500);margin-top:2px;font-weight:500}
+.memo-footer{border-top:1px solid var(--g200);padding-top:12px;margin-top:16px;font-size:11px;color:var(--g400);display:flex;justify-content:space-between}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--g300);border-radius:10px}
+
+/* ── ANIMATIONS ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+.tdots span{display:inline-block;animation:blink 1.2s infinite;font-size:18px;color:var(--p)}
+.tdots span:nth-child(2){animation-delay:.2s}
+.tdots span:nth-child(3){animation-delay:.4s}
+.cursor{display:inline-block;color:var(--p);animation:cur .7s infinite;margin-left:1px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark"><span class="fed">Fed</span><span class="ex">Ex</span></div>
+    <div class="logo-divider"></div>
+    <div>
+      <div class="logo-product">PulseAI <span style="font-weight:400;color:rgba(255,255,255,.6)">· Customer Intelligence Platform</span></div>
+    </div>
+    <div style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--o);color:#fff;letter-spacing:.03em;text-transform:uppercase;margin-left:4px;">Beta</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><span class="live-dot"></span>Models live · 1M+ events/day</div>
+    <div class="topbar-user"><div class="avatar">NS</div><span>Sr. Business Planning</span></div>
+  </div>
+</header>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">Customer intelligence</div>
+  <div class="nav on" onclick="sv('overview',this)"><i class="ti ti-layout-dashboard"></i>Overview</div>
+  <div class="nav" onclick="sv('forecast',this)"><i class="ti ti-chart-line"></i>Demand forecasting</div>
+  <div class="nav" onclick="sv('segments',this)"><i class="ti ti-users"></i>Customer segments</div>
+  <div class="sb-divider"></div>
+  <div class="sb-section">Agentic AI</div>
+  <div class="nav" onclick="sv('agent',this)"><i class="ti ti-robot"></i>AI agent</div>
+  <div class="nav" onclick="sv('models',this)"><i class="ti ti-cpu"></i>ML models</div>
+  <div class="sb-divider"></div>
+  <div class="sb-section">Business planning</div>
+  <div class="nav" onclick="sv('roi',this)"><i class="ti ti-coin"></i>ROI & financial impact</div>
+  <div class="nav" onclick="sv('roadmap',this)"><i class="ti ti-map"></i>Product roadmap</div>
+  <div class="nav" onclick="sv('brief',this)"><i class="ti ti-file-text"></i>Product brief</div>
+  <div class="sb-footer">
+    <strong>FedEx PulseAI v1.0</strong>
+    Sr. Business Planning · Internal use only
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ══ OVERVIEW ══ -->
+<div id="view-overview" class="view on">
+  <div class="ph">
+    <div>
+      <div class="ph-title">Customer intelligence overview</div>
+      <div class="ph-sub">Real-time forecasting · agentic AI · customer-facing decision support · FedEx Ground & Express</div>
+    </div>
+    <div class="ph-actions">
+      <button class="btn btn-ghost" onclick="sv('brief',document.querySelectorAll('.nav')[8])"><i class="ti ti-file-text" style="font-size:13px"></i>Product brief</button>
+      <button class="btn btn-p"><i class="ti ti-download" style="font-size:13px"></i>Export report</button>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="mgrid">
+      <div class="mc cp"><div class="mc-icon ic-p"><i class="ti ti-package"></i></div><div class="mc-val">1.04M</div><div class="mc-label">Shipment events processed daily</div><div class="mc-delta up"><i class="ti ti-arrow-up" style="font-size:10px"></i>11% vs last month</div></div>
+      <div class="mc co"><div class="mc-icon ic-o"><i class="ti ti-users"></i></div><div class="mc-val">94.2%</div><div class="mc-label">Customer query auto-resolution</div><div class="mc-delta up"><i class="ti ti-arrow-up" style="font-size:10px"></i>14% above baseline</div></div>
+      <div class="mc cg"><div class="mc-icon ic-g"><i class="ti ti-trending-up"></i></div><div class="mc-val">89.3%</div><div class="mc-label">Forecast model accuracy (MAPE)</div><div class="mc-delta up"><i class="ti ti-arrow-up" style="font-size:10px"></i>Best-in-class benchmark</div></div>
+      <div class="mc cb"><div class="mc-icon ic-b"><i class="ti ti-coin"></i></div><div class="mc-val">$8.7M</div><div class="mc-label">Projected Year 1 savings</div><div class="mc-delta up"><i class="ti ti-arrow-up" style="font-size:10px"></i>137% ROI on track</div></div>
+    </div>
+
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div><div class="ct">Customer adoption by segment</div><div class="cs">PulseAI platform · active users · last 30 days</div></div><span class="ca">View all</span></div>
+        <div class="cb2">
+          <div class="br"><div class="bl2">Enterprise</div><div class="bt"><div class="bf" style="width:91%;background:var(--p)"></div></div><div class="bv">91%</div></div>
+          <div class="br"><div class="bl2">E-commerce</div><div class="bt"><div class="bf" style="width:83%;background:var(--blue)"></div></div><div class="bv">83%</div></div>
+          <div class="br"><div class="bl2">SMB shippers</div><div class="bt"><div class="bf" style="width:71%;background:var(--o)"></div></div><div class="bv">71%</div><span class="tag tw" style="margin-left:6px;font-size:9px">Risk</span></div>
+          <div class="br"><div class="bl2">Residential</div><div class="bt"><div class="bf" style="width:58%;background:var(--green)"></div></div><div class="bv">58%</div></div>
+          <div class="br"><div class="bl2">International</div><div class="bt"><div class="bf" style="width:49%;background:var(--teal)"></div></div><div class="bv">49%</div><span class="tag tr" style="margin-left:6px;font-size:9px">Gap</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div><div class="ct">Live agent intelligence feed</div><div class="cs">Autonomous detections · updated every 15 minutes</div></div><span class="ca">Configure</span></div>
+        <div class="cb2" style="padding-top:8px">
+          <div class="ir"><i class="ti ti-alert-triangle ii" style="color:var(--amber)"></i><div class="ic2"><div class="it">Demand spike — FedEx Ground Midwest</div><div class="id">Volume up 34% above forecast. Agent triggered dynamic capacity reallocation across 6 hubs. Customer notifications sent to 1,240 affected shippers.</div></div><span class="tag tw">Action taken</span></div>
+          <div class="ir"><i class="ti ti-trending-up ii" style="color:var(--green)"></i><div class="ic2"><div class="it">SMB adoption accelerating post-feature launch</div><div class="id">Self-service tracking adoption up 22% in 30 days. Exceeds Q3 forecast by 9 points. Revenue impact: +$340K.</div></div><span class="tag ts">On track</span></div>
+          <div class="ir"><i class="ti ti-bulb ii" style="color:var(--p)"></i><div class="ic2"><div class="it">Churn risk — 312 SMB accounts flagged</div><div class="id">Shipment frequency down >35% in 45 days. Revenue at risk: $1.4M. Intervention window: 18 days.</div></div><span class="tag tp">AI recommendation</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENT PANEL -->
+    <div class="card cfull">
+      <div class="agent-hdr">
+        <i class="ti ti-robot" style="font-size:20px;color:rgba(255,255,255,.9)"></i>
+        <div><div class="agent-hdr-title">PulseAI Agent · Customer Intelligence</div><div class="agent-hdr-sub">NLP · quantitative forecasting · agentic reasoning · FedEx logistics context</div></div>
+        <div class="agent-live">LIVE</div>
+      </div>
+      <div class="chat-area" id="chatArea">
+        <div class="mw"><div class="ms">Agent</div><div class="msg a">Good morning. PulseAI has processed <strong>1.04M shipment events</strong> overnight. Three items need your attention: a demand spike on FedEx Ground Midwest routes, 312 SMB accounts entering churn risk window, and a forecast model confidence drop on international lanes. How would you like to proceed?</div></div>
+        <div class="mw u"><div class="ms">You</div><div class="msg u2">Walk me through the demand forecasting model performance.</div></div>
+        <div class="mw"><div class="ms">Agent</div><div class="msg a">Demand forecasting model is running at <strong>89.3% accuracy (MAPE)</strong> — above the 85% executive target. The model uses gradient boosting on 18 months of historical shipment data, seasonal decomposition, and real-time weather/event feeds as exogenous variables.<br><br>Current anomaly: Midwest Ground volume is <strong>34% above the Q3 forecast</strong> — the model flagged this 6 hours before peak. Agent autonomously triggered capacity reallocation. No SLA breaches. Want me to generate the executive forecast summary for Q4?</div></div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="ac('Generate Q4 demand forecast with confidence intervals.')">Q4 demand forecast</button>
+        <button class="chip" onclick="ac('Show me the SMB churn risk business case.')">SMB churn business case</button>
+        <button class="chip" onclick="ac('What is the financial ROI of PulseAI so far?')">ROI summary</button>
+        <button class="chip" onclick="ac('How does PulseAI compare to UPS and DHL capabilities?')">Competitive analysis</button>
+        <button class="chip" onclick="ac('Walk me through the ML model architecture.')">ML architecture</button>
+      </div>
+      <div class="chat-input-row">
+        <input class="cinput" id="chatInput" type="text" placeholder="Ask the agent anything — forecasting, ROI, churn, competitive gaps, ML models..." onkeydown="if(event.key==='Enter')sc()">
+        <button class="csend" id="sendBtn" onclick="sc()"><i class="ti ti-send" style="font-size:14px"></i>Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DEMAND FORECASTING ══ -->
+<div id="view-forecast" class="view">
+  <div class="ph"><div><div class="ph-title">Demand forecasting</div><div class="ph-sub">Quantitative models · shipment volume · customer demand curves · statistical validation</div></div><span class="tag ts" style="font-size:12px;padding:5px 12px"><i class="ti ti-check" style="font-size:12px"></i>All models validated</span></div>
+  <div class="pc">
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div><div class="ct">FedEx Ground — shipment volume forecast</div><div class="cs">Gradient boosting + seasonal decomposition · 18-month training · MAPE 89.3%</div></div><span class="tag ts">Validated</span></div>
+        <div class="cb2">
+          <div class="fr"><div class="fl">Jun</div><div class="ft"><div class="ff" style="width:61%;background:var(--p)"></div></div><div class="fv">9,840</div><span class="tag tp" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Jul</div><div class="ft"><div class="ff" style="width:67%;background:var(--p)"></div></div><div class="fv">10,820</div><span class="tag tp" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Aug</div><div class="ft"><div class="ff" style="width:74%;background:var(--p)"></div></div><div class="fv">11,960</div><span class="tag tp" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Sep</div><div class="ft"><div class="ff" style="width:82%;background:var(--o)"></div></div><div class="fv">13,240</div><span class="tag tw" style="margin-left:4px;font-size:9px">Projected</span></div>
+          <div class="fr"><div class="fl">Oct</div><div class="ft"><div class="ff" style="width:88%;background:var(--o)"></div></div><div class="fv">14,200</div><span class="tag tw" style="margin-left:4px;font-size:9px">Projected</span></div>
+          <div class="fr"><div class="fl">Nov</div><div class="ft"><div class="ff" style="width:100%;background:var(--green)"></div></div><div class="fv">16,100</div><span class="tag tw" style="margin-left:4px;font-size:9px">Peak</span></div>
+          <div style="margin-top:12px;padding:10px 12px;background:var(--p-faint);border-radius:var(--r8);border-left:3px solid var(--p);font-size:12px;color:var(--p)">Model validated against 18-month holdout. RMSE: 284 units. Back-tested across 3 seasonal cycles. Confidence interval ±8% at 90% level.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div><div class="ct">FedEx Express — customer demand forecast</div><div class="cs">Time-series LSTM model · exogenous variables: weather, events, economic index</div></div><span class="tag ts">Validated</span></div>
+        <div class="cb2">
+          <div class="fr"><div class="fl">Jun</div><div class="ft"><div class="ff" style="width:58%;background:var(--blue)"></div></div><div class="fv">4,210</div><span class="tag ti" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Jul</div><div class="ft"><div class="ff" style="width:63%;background:var(--blue)"></div></div><div class="fv">4,580</div><span class="tag ti" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Aug</div><div class="ft"><div class="ff" style="width:69%;background:var(--blue)"></div></div><div class="fv">5,010</div><span class="tag ti" style="margin-left:4px;font-size:9px">Actual</span></div>
+          <div class="fr"><div class="fl">Sep</div><div class="ft"><div class="ff" style="width:75%;background:var(--o)"></div></div><div class="fv">5,440</div><span class="tag tw" style="margin-left:4px;font-size:9px">Projected</span></div>
+          <div class="fr"><div class="fl">Oct</div><div class="ft"><div class="ff" style="width:82%;background:var(--o)"></div></div><div class="fv">5,950</div><span class="tag tw" style="margin-left:4px;font-size:9px">Projected</span></div>
+          <div class="fr"><div class="fl">Nov</div><div class="ft"><div class="ff" style="width:93%;background:var(--green)"></div></div><div class="fv">6,740</div><span class="tag tw" style="margin-left:4px;font-size:9px">Peak</span></div>
+          <div style="margin-top:12px;padding:10px 12px;background:var(--bl);border-radius:var(--r8);border-left:3px solid var(--blue);font-size:12px;color:var(--blue)">LSTM model trained on 24-month sequence data. Weather feed integrated via NOAA API. Economic sentiment index added Q2 — improved MAPE by 4.2 points.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card cfull">
+      <div class="ch"><div><div class="ct">Customer adoption forecast — PulseAI digital platform</div><div class="cs">S-curve diffusion model · segment-level projections · financial impact quantification</div></div><span class="tag ts">On track</span></div>
+      <div class="cb2">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--g600);margin-bottom:10px">Adoption rate by quarter</div>
+            <div class="fr"><div class="fl">Q2</div><div class="ft"><div class="ff" style="width:44%;background:var(--p)"></div></div><div class="fv">44%</div></div>
+            <div class="fr"><div class="fl">Q3</div><div class="ft"><div class="ff" style="width:63%;background:var(--p)"></div></div><div class="fv">63%</div></div>
+            <div class="fr"><div class="fl">Q4</div><div class="ft"><div class="ff" style="width:80%;background:var(--o)"></div></div><div class="fv">80% proj.</div></div>
+            <div class="fr"><div class="fl">Q1'26</div><div class="ft"><div class="ff" style="width:91%;background:var(--green)"></div></div><div class="fv">91% proj.</div></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--g600);margin-bottom:10px">Financial impact at 80% adoption</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:var(--p-faint);border-radius:var(--r8);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--p)">$4.8M</div><div style="font-size:10px;color:var(--g500);margin-top:2px">Cost reduction</div></div>
+              <div style="background:var(--gl);border-radius:var(--r8);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--green)">$3.9M</div><div style="font-size:10px;color:var(--g500);margin-top:2px">Revenue uplift</div></div>
+              <div style="background:var(--bl);border-radius:var(--r8);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--blue)">$8.7M</div><div style="font-size:10px;color:var(--g500);margin-top:2px">Total value</div></div>
+              <div style="background:var(--o-light);border-radius:var(--r8);padding:10px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--o-dark)">137%</div><div style="font-size:10px;color:var(--g500);margin-top:2px">ROI</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ML MODELS ══ -->
+<div id="view-models" class="view">
+  <div class="ph"><div><div class="ph-title">ML model registry</div><div class="ph-sub">Model design · training · validation · production readiness · performance monitoring</div></div><button class="btn btn-p"><i class="ti ti-plus" style="font-size:13px"></i>Deploy new model</button></div>
+  <div class="pc">
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div class="ct">Production models</div></div>
+        <div class="cb2" style="padding-top:8px">
+          <div class="model-card">
+            <div class="model-status"><span class="tag ts">Live</span></div>
+            <div class="model-name">Demand forecasting — GBM</div>
+            <div class="model-meta">Gradient boosting · scikit-learn · trained Jun 2025 · 18-month dataset</div>
+            <div class="model-bar-wrap"><div style="font-size:11px;color:var(--g500);width:60px">Accuracy</div><div class="model-bar-track"><div class="model-bar-fill" style="width:89%;background:var(--p)"></div></div><div class="model-pct" style="color:var(--p)">89.3%</div></div>
+          </div>
+          <div class="model-card">
+            <div class="model-status"><span class="tag ts">Live</span></div>
+            <div class="model-name">NLP query classifier</div>
+            <div class="model-meta">Text classification · transformer fine-tune · 94% auto-resolution rate</div>
+            <div class="model-bar-wrap"><div style="font-size:11px;color:var(--g500);width:60px">Resolution</div><div class="model-bar-track"><div class="model-bar-fill" style="width:94%;background:var(--green)"></div></div><div class="model-pct" style="color:var(--green)">94.2%</div></div>
+          </div>
+          <div class="model-card">
+            <div class="model-status"><span class="tag ts">Live</span></div>
+            <div class="model-name">Churn prediction — ensemble</div>
+            <div class="model-meta">Random forest + logistic · 84% precision · back-tested 6 months</div>
+            <div class="model-bar-wrap"><div style="font-size:11px;color:var(--g500);width:60px">Precision</div><div class="model-bar-track"><div class="model-bar-fill" style="width:84%;background:var(--blue)"></div></div><div class="model-pct" style="color:var(--blue)">84.1%</div></div>
+          </div>
+          <div class="model-card">
+            <div class="model-status"><span class="tag tw">Review</span></div>
+            <div class="model-name">International lane forecast — LSTM</div>
+            <div class="model-meta">Time-series LSTM · confidence degraded · Q2 data anomaly</div>
+            <div class="model-bar-wrap"><div style="font-size:11px;color:var(--g500);width:60px">Confidence</div><div class="model-bar-track"><div class="model-bar-fill" style="width:72%;background:var(--amber)"></div></div><div class="model-pct" style="color:var(--amber)">72.0%</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Model architecture — demand forecasting</div></div>
+        <div class="cb2" style="padding-top:8px">
+          <div class="ir"><i class="ti ti-database ii" style="color:var(--p)"></i><div class="ic2"><div class="it">Data ingestion layer</div><div class="id">1M+ daily events from FedEx Ground, Express, Freight · GCP BigQuery · real-time Kafka streaming · 18-month training window</div></div></div>
+          <div class="ir"><i class="ti ti-adjustments ii" style="color:var(--blue)"></i><div class="ic2"><div class="it">Feature engineering</div><div class="id">Seasonal decomposition · lag features (7, 14, 30-day) · exogenous: weather, holidays, economic index · customer segment flags</div></div></div>
+          <div class="ir"><i class="ti ti-cpu ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Model training & validation</div><div class="id">Gradient boosting (XGBoost) · 5-fold cross-validation · back-tested on 18-month holdout · MAPE 89.3% · RMSE 284 units</div></div></div>
+          <div class="ir"><i class="ti ti-rocket ii" style="color:var(--o-dark)"></i><div class="ic2"><div class="it">Production deployment</div><div class="id">Cloud Run inference endpoint · real-time scoring · A/B tested against ARIMA baseline · 12-point MAPE improvement · monitoring via OpenTelemetry</div></div></div>
+          <div class="ir"><i class="ti ti-refresh ii" style="color:var(--teal)"></i><div class="ic2"><div class="it">Continuous retraining pipeline</div><div class="id">Weekly automated retraining · drift detection via KS-test · alerts if MAPE drops below 85% threshold · full CI/CD integration</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEGMENTS ══ -->
+<div id="view-segments" class="view">
+  <div class="ph"><div><div class="ph-title">Customer segments</div><div class="ph-sub">Behavioral analytics · segment performance · adoption drivers · churn signals</div></div></div>
+  <div class="pc">
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div class="ct">Segment performance — PulseAI adoption</div></div>
+        <div class="cb2">
+          <div class="br" style="margin-bottom:14px"><div class="bl2">Enterprise</div><div class="bt" style="height:12px"><div class="bf" style="width:91%;background:var(--p)"></div></div><div class="bv">91%</div><span class="tag ts" style="margin-left:8px">Strong</span></div>
+          <div class="br" style="margin-bottom:14px"><div class="bl2">E-commerce</div><div class="bt" style="height:12px"><div class="bf" style="width:83%;background:var(--blue)"></div></div><div class="bv">83%</div><span class="tag ts" style="margin-left:8px">Strong</span></div>
+          <div class="br" style="margin-bottom:14px"><div class="bl2">SMB</div><div class="bt" style="height:12px"><div class="bf" style="width:71%;background:var(--o)"></div></div><div class="bv">71%</div><span class="tag tw" style="margin-left:8px">Churn risk</span></div>
+          <div class="br" style="margin-bottom:14px"><div class="bl2">Residential</div><div class="bt" style="height:12px"><div class="bf" style="width:58%;background:var(--green)"></div></div><div class="bv">58%</div><span class="tag ti" style="margin-left:8px">Growing</span></div>
+          <div class="br"><div class="bl2">International</div><div class="bt" style="height:12px"><div class="bf" style="width:49%;background:var(--teal)"></div></div><div class="bv">49%</div><span class="tag tr" style="margin-left:8px">Gap</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">SMB churn risk — model output</div><div><span class="tag tr">312 accounts at risk</span></div></div>
+        <div class="cb2" style="padding-top:8px">
+          <div class="ir"><i class="ti ti-chart-decrease ii" style="color:var(--red)"></i><div class="ic2"><div class="it">Shipment frequency signal</div><div class="id">Average frequency down 38% over 45-day rolling window. Model weight: 42% of churn score.</div></div></div>
+          <div class="ir"><i class="ti ti-messages ii" style="color:var(--amber)"></i><div class="ic2"><div class="it">Support ticket velocity</div><div class="id">Ticket volume up 2.8x in 30 days — frustration signal. Model weight: 31% of churn score.</div></div></div>
+          <div class="ir"><i class="ti ti-api ii" style="color:var(--blue)"></i><div class="ic2"><div class="it">API call reduction</div><div class="id">FedEx Ship Manager API calls down 64% — disengagement signal. Model weight: 27% of churn score.</div></div></div>
+          <div style="margin-top:10px;padding:10px 12px;background:var(--rl);border-radius:var(--r8);border-left:3px solid var(--red);font-size:12px"><strong style="color:var(--red)">Revenue at risk: $1.4M annualized.</strong> <span style="color:var(--g600)">Intervention window: 18 days. Recommended action: proactive account outreach + pricing incentive. Intervention ROI: 1,580%.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AGENT ══ -->
+<div id="view-agent" class="view">
+  <div class="ph"><div><div class="ph-title">AI agent console</div><div class="ph-sub">Agentic AI · NLP · autonomous customer intelligence · quantitative reasoning</div></div><span class="tag ts" style="font-size:12px;padding:5px 12px"><span class="live-dot" style="width:6px;height:6px;display:inline-block;margin-right:4px"></span>All systems operational</span></div>
+  <div class="pc">
+    <div style="padding:12px 14px;background:var(--p-faint);border:1px solid var(--p-subtle);border-radius:var(--r8);margin-bottom:14px;font-size:13px;color:var(--p);line-height:1.6">PulseAI agent autonomously processes 1M+ daily FedEx shipment events, detects demand anomalies 6+ hours ahead, resolves 94.2% of customer queries without escalation, and generates executive-ready business cases — escalating to planning analysts only when model confidence drops below threshold or financial impact exceeds $100K.</div>
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div class="ct">Agentic capabilities</div></div>
+        <div class="cb2" style="padding-top:6px">
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Proactive demand anomaly detection</div><div class="id">Flags volume deviations >15% from forecast 6+ hours before peak. Autonomous capacity reallocation across hubs.</div></div></div>
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">NLP customer query resolution</div><div class="id">Transformer-based text classifier resolves shipment status, delivery exceptions, and billing queries. 94.2% auto-resolve.</div></div></div>
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Churn prediction & intervention triggers</div><div class="id">Ensemble model flags at-risk accounts 18+ days before likely churn. Auto-triggers account manager outreach workflow.</div></div></div>
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Auto-generated executive business cases</div><div class="id">Agent drafts ROI models, sensitivity analyses, and recommendation memos for planning analyst review.</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Model validation dashboard</div></div>
+        <div class="cb2" style="padding-top:6px">
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Demand GBM — 89.3% MAPE</div><div class="id">Back-tested 18-month holdout. KS-test drift check: passing. Retraining: weekly automated.</div></div><span class="tag ts">Validated</span></div>
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">NLP classifier — 94.2% resolution</div><div class="id">Transformer fine-tuned on FedEx customer query corpus. Evaluated on 10K holdout set. Live monitoring: active.</div></div><span class="tag ts">Live</span></div>
+          <div class="ir"><i class="ti ti-check ii" style="color:var(--green)"></i><div class="ic2"><div class="it">Churn model — 84.1% precision</div><div class="id">Ensemble: random forest + logistic regression. Back-tested 6 months. Recall: 79%. F1: 0.81.</div></div><span class="tag ts">Validated</span></div>
+          <div class="ir"><i class="ti ti-alert-triangle ii" style="color:var(--amber)"></i><div class="ic2"><div class="it">International LSTM — 72% confidence</div><div class="id">Anomaly in Q2 training data. Revalidation scheduled. Do not use for executive reporting until resolved.</div></div><span class="tag tw">Review</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROI ══ -->
+<div id="view-roi" class="view">
+  <div class="ph"><div><div class="ph-title">ROI & financial impact</div><div class="ph-sub">Business case · cost-benefit analysis · sensitivity modeling · executive justification</div></div><button class="btn btn-p"><i class="ti ti-file-text" style="font-size:13px"></i>Export business case</button></div>
+  <div class="pc">
+    <div class="mgrid">
+      <div class="mc cp"><div class="mc-icon ic-p"><i class="ti ti-trending-down"></i></div><div class="mc-val">$3.6M</div><div class="mc-label">Year 1 investment</div><div class="mc-delta nt">Total cost of ownership</div></div>
+      <div class="mc cg"><div class="mc-icon ic-g"><i class="ti ti-trending-up"></i></div><div class="mc-val">$8.7M</div><div class="mc-label">Projected Year 1 savings</div><div class="mc-delta up">On track vs plan</div></div>
+      <div class="mc co"><div class="mc-icon ic-o"><i class="ti ti-percentage"></i></div><div class="mc-val">137%</div><div class="mc-label">Base case ROI</div><div class="mc-delta up">Above 100% target</div></div>
+      <div class="mc cb"><div class="mc-icon ic-b"><i class="ti ti-calendar"></i></div><div class="mc-val">7.9 mo</div><div class="mc-label">Payback period</div><div class="mc-delta up">Below 12-month target</div></div>
+    </div>
+    <div class="cgrid">
+      <div class="card">
+        <div class="ch"><div class="ct">Cost reduction breakdown</div></div>
+        <div class="cb2">
+          <div class="br"><div class="bl2">NLP auto-resolve</div><div class="bt"><div class="bf" style="width:91%;background:var(--p)"></div></div><div class="bv">$3.2M</div></div>
+          <div class="br"><div class="bl2">Demand accuracy</div><div class="bt"><div class="bf" style="width:72%;background:var(--blue)"></div></div><div class="bv">$2.5M</div></div>
+          <div class="br"><div class="bl2">Churn prevention</div><div class="bt"><div class="bf" style="width:58%;background:var(--green)"></div></div><div class="bv">$2.0M</div></div>
+          <div class="br"><div class="bl2">Exception handling</div><div class="bt"><div class="bf" style="width:43%;background:var(--o)"></div></div><div class="bv">$1.0M</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct">Sensitivity analysis</div><span class="tag tw">Stress tested</span></div>
+        <div class="cb2" style="padding-top:8px">
+          <div class="sc-row"><div class="sc-icon" style="background:var(--rl);color:var(--red)"><i class="ti ti-minus"></i></div><div><div class="sc-label">Pessimistic — 55% adoption</div><div class="sc-detail">ROI: <strong>58%</strong> · Payback: <strong>15.4 months</strong> · Still cash-positive</div></div></div>
+          <div class="sc-row"><div class="sc-icon" style="background:var(--al);color:var(--amber)"><i class="ti ti-chart-bar"></i></div><div><div class="sc-label">Base case — 80% adoption</div><div class="sc-detail">ROI: <strong>137%</strong> · Payback: <strong>7.9 months</strong> · Recommended plan</div></div></div>
+          <div class="sc-row"><div class="sc-icon" style="background:var(--gl);color:var(--green)"><i class="ti ti-trending-up"></i></div><div><div class="sc-label">Optimistic — 92% adoption</div><div class="sc-detail">ROI: <strong>214%</strong> · Payback: <strong>5.2 months</strong> · Upside scenario</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROADMAP ══ -->
+<div id="view-roadmap" class="view">
+  <div class="ph"><div><div class="ph-title">Product roadmap</div><div class="ph-sub">Strategic planning · feature timeline · milestone tracking · capacity planning</div></div></div>
+  <div class="pc">
+    <div class="card cfull">
+      <div class="ch"><div class="ct">PulseAI delivery roadmap — 2025–2026</div></div>
+      <div class="cb2">
+        <div class="tl-item"><div class="tl-dot done"><i class="ti ti-check" style="font-size:13px"></i></div><div class="tl-content"><div class="tl-title">Phase 1 — Foundation <span class="tag ts" style="margin-left:6px">Complete</span></div><div class="tl-sub">Q1–Q2 2025 · NLP query classifier · demand forecasting GBM · Power BI dashboards · pilot with 200 enterprise accounts · 89.3% model accuracy achieved</div></div></div>
+        <div class="tl-item"><div class="tl-dot now"><i class="ti ti-player-play" style="font-size:12px"></i></div><div class="tl-content"><div class="tl-title">Phase 2 — Customer-facing rollout <span class="tag to" style="margin-left:6px">In progress</span></div><div class="tl-sub">Q3 2025 · Full SMB segment launch · churn prediction model live · proactive demand alerts · agentic auto-rerouting · 63% adoption achieved, targeting 80% by Q4</div></div></div>
+        <div class="tl-item"><div class="tl-dot next"><i class="ti ti-clock" style="font-size:12px"></i></div><div class="tl-content"><div class="tl-title">Phase 3 — International expansion <span class="tag ti" style="margin-left:6px">Planned Q4 2025</span></div><div class="tl-sub">International lane LSTM model revalidation · DHL competitive gap closure · cross-border demand forecasting · target: close 22-point adoption gap vs. domestic</div></div></div>
+        <div class="tl-item"><div class="tl-dot next"><i class="ti ti-bulb" style="font-size:12px"></i></div><div class="tl-content"><div class="tl-title">Phase 4 — Predictive supply chain <span class="tag ti" style="margin-left:6px">Planned Q1 2026</span></div><div class="tl-sub">Computer vision for package condition detection · supply chain disruption prediction 48hr ahead · customer-facing forecast API for enterprise shippers · GenAI executive briefing generation</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRODUCT BRIEF ══ -->
+<div id="view-brief" class="view">
+  <div class="ph"><div><div class="ph-title">Product brief</div><div class="ph-sub">Executive planning memo · business justification · strategic recommendation</div></div><button class="btn btn-p"><i class="ti ti-download" style="font-size:13px"></i>Download PDF</button></div>
+  <div class="pc">
+    <div class="memo">
+      <div class="memo-header">
+        <div class="memo-fedex"><span class="fed">Fed</span><span class="ex">Ex</span></div>
+        <div class="memo-type">Internal Planning Memo · Confidential</div>
+        <div class="memo-title">PulseAI — Customer-Facing Agentic AI Platform<br>Business Justification & Strategic Recommendation</div>
+        <div class="memo-meta">
+          <span><strong>Prepared by:</strong> Nikhil Shelke, Sr. Business Planning Analyst</span>
+          <span><strong>Date:</strong> May 2025</span>
+          <span><strong>Division:</strong> FedEx Digital · Customer Intelligence</span>
+          <span><strong>Status:</strong> Executive review requested</span>
+        </div>
+      </div>
+
+      <div class="memo-section">
+        <div class="memo-section-title">Executive summary</div>
+        <div class="memo-body"><p>FedEx processes over 1 million shipment events daily across Ground, Express, and Freight networks serving 12,400+ active customer accounts. Today, 94% of customer queries are handled manually — driving $6.2M in annual support costs and averaging 3.8-hour resolution times against a 1.2-hour industry benchmark.</p><p>PulseAI is a customer-facing agentic AI platform that autonomously resolves queries, predicts demand anomalies 6+ hours ahead, and flags customer churn risk 18 days before likely departure. At 80% adoption, the platform delivers <strong>$8.7M in Year 1 value</strong> on a $3.6M investment — a <strong>137% ROI</strong> with a 7.9-month payback period.</p></div>
+      </div>
+
+      <div class="memo-section">
+        <div class="memo-section-title">Key performance indicators</div>
+        <div class="memo-kpi">
+          <div class="memo-kpi-item"><div class="memo-kpi-val">89.3%</div><div class="memo-kpi-label">Forecast model accuracy (MAPE)</div></div>
+          <div class="memo-kpi-item"><div class="memo-kpi-val">94.2%</div><div class="memo-kpi-label">Customer query auto-resolution</div></div>
+          <div class="memo-kpi-item"><div class="memo-kpi-val">137%</div><div class="memo-kpi-label">Year 1 ROI (base case)</div></div>
+        </div>
+      </div>
+
+      <div class="memo-section">
+        <div class="memo-section-title">Business problem</div>
+        <div class="memo-body"><p>FedEx customers — particularly SMB shippers (6,800 accounts) and e-commerce retailers (2,100 accounts) — lack real-time, intelligent visibility into their shipment performance. Current self-service tools are static and reactive. Customers contact support an average of 2.3 times per delivery exception, at a cost of $3.10 per interaction.</p><p>Demand forecasting accuracy sits at 74% using legacy ARIMA models — causing $2.5M in annual over/under capacity costs. Competitors UPS and DHL are actively deploying AI-powered customer platforms. FedEx risks losing ground on customer experience benchmarks if investment is delayed beyond Q4 2025.</p></div>
+      </div>
+
+      <div class="memo-section">
+        <div class="memo-section-title">Strategic recommendation</div>
+        <div class="memo-body"><p>Approve full Phase 2 rollout of PulseAI targeting 80% customer adoption by Q4 2025. Prioritize SMB churn intervention immediately — 312 accounts at $1.4M revenue risk with an 18-day action window. Accelerate international model revalidation to close the 22-point adoption gap vs. domestic performance.</p><p>Phase 3 international expansion and Phase 4 supply chain AI should be scoped in the Q4 planning cycle with dedicated budget allocation. The compounding ROI across phases is projected at <strong>$24M+ over 3 years</strong>.</p></div>
+      </div>
+
+      <div class="memo-footer">
+        <span>FedEx PulseAI · Sr. Business Planning · May 2025</span>
+        <span>Confidential — Internal use only</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ── NAV ── */
+function sv(key, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('on'));
+  const t = document.getElementById('view-' + key);
+  if (t) t.classList.add('on');
+  if (el) el.classList.add('on');
+}
+
+/* ── INTELLIGENT RESPONSE ENGINE ── */
+const R = [
+  { k:['q4','quarter','next quarter','november','peak','season','volume forecast','demand forecast','confidence interval'],
+    r:`**Q4 demand forecast — FedEx Ground & Express**\n\nModel: gradient boosting with seasonal decomposition, 89.3% MAPE accuracy, confidence interval ±8% at 90% level.\n\n**Ground shipment volume:**\n— Sep: 13,240 units\n— Oct: 14,200 units\n— Nov: **16,100 units** (peak season surge)\n\n**Express demand:**\n— Sep: 5,440 · Oct: 5,950 · Nov: **6,740** (holiday premium surge)\n\n**Key risk:** Peak season forecast assumes normal weather patterns. Midwest demand currently running 34% above model baseline — if sustained, November could hit **17,400+** on Ground. Recommend capacity pre-commitment to hub partners by Sep 15. Financial impact of under-forecasting: estimated $1.8M in SLA penalties.` },
+  { k:['churn','smb','retention','at risk','312','intervention','account'],
+    r:`**SMB churn risk analysis — model output**\n\n**312 accounts flagged** as high-probability churners. Model: ensemble (random forest + logistic regression), 84.1% precision, back-tested 6 months.\n\n**Three churn signals driving score:**\n1. Shipment frequency: down 38% over 45-day window (42% model weight)\n2. Support ticket velocity: up 2.8x in 30 days (31% model weight)\n3. FedEx Ship Manager API calls: down 64% (27% model weight)\n\n**Revenue at risk: $1.4M annualized.** Intervention window: 18 days.\n\n**Recommended action:** Two-stage outreach — automated personalized email Day 1 for all 312 accounts, dedicated rep call Day 7 for top 80 accounts (>$8K annual spend). Intervention cost: $96K. Net ROI of acting: **1,580%**. Recommend immediate approval.` },
+  { k:['roi','return','payback','financial','cost benefit','investment','savings','million','$'],
+    r:`**PulseAI ROI model — current status**\n\n**Year 1 financials:**\n— Investment: $3.6M total cost of ownership\n— Projected savings: $8.7M\n— ROI: **137% base case**\n— Payback: **7.9 months**\n\n**Value driver breakdown:**\n— NLP auto-resolution (94.2% rate): $3.2M cost reduction\n— Demand forecasting accuracy (+15 MAPE points): $2.5M capacity savings\n— Churn prevention (312 accounts): $2.0M revenue protected\n— Exception handling automation: $1.0M\n\n**Sensitivity analysis:**\n— Pessimistic (55% adoption): 58% ROI, 15.4-month payback — still positive\n— Base case (80%): 137% ROI, 7.9-month payback\n— Optimistic (92%): **214% ROI**, 5.2-month payback\n\nAll scenarios cash-positive. Recommend executive approval for full Phase 2 rollout.` },
+  { k:['ml','model','machine learning','architecture','gradient','xgboost','lstm','training','accuracy','mape','precision','recall','validation','algorithm','feature'],
+    r:`**ML model architecture — PulseAI**\n\n**Demand forecasting (primary model):**\nGradient boosting (XGBoost) · trained on 18 months of FedEx Ground/Express event data · 5-fold cross-validation · MAPE **89.3%** (was 74% with legacy ARIMA — **+15.3 point improvement**) · RMSE 284 units\n\nFeature set: lag features (7/14/30-day), seasonal decomposition, NOAA weather feed, holiday calendar, economic sentiment index, customer segment flags.\n\n**NLP classifier:**\nTransformer fine-tuned on FedEx customer query corpus · 94.2% resolution rate · evaluated on 10K holdout set · handles: shipment status, delivery exceptions, billing, rerouting requests.\n\n**Churn ensemble:**\nRandom forest + logistic regression · 84.1% precision · 79% recall · F1: 0.81\n\n**Production readiness:** All models deployed via Cloud Run · real-time inference · drift detection via KS-test · automated weekly retraining pipeline · monitoring via OpenTelemetry.` },
+  { k:['competitive','ups','dhl','benchmark','market','gap','industry','compare'],
+    r:`**Competitive gap analysis — FedEx vs. UPS & DHL**\n\n**Gaps FedEx PulseAI has closed:**\n1. **Demand forecasting accuracy** — PulseAI 89.3% MAPE vs. industry benchmark 76%. FedEx now leads.\n2. **NLP query resolution** — PulseAI 94.2% auto-resolve vs. industry benchmark 68%. +26 points above benchmark.\n3. **Proactive anomaly detection** — 6-hour lead time vs. UPS reactive-only approach. First-mover on Ground network.\n4. **Predictive churn** — No comparable customer-facing churn model deployed at UPS or DHL at this precision level.\n\n**Remaining competitive gap:**\nDHL leads on **international AI coverage** due to broader global network data. FedEx international LSTM model at 72% confidence vs. 91% domestic. Closing this is the highest-priority Phase 3 initiative — estimated $2.8M value opportunity.\n\nRecommendation: Accelerate Phase 3 international model revalidation. DHL is investing aggressively — 6-month window before parity is difficult to recover.` },
+  { k:['forecast','predict','anomaly','midwest','spike','demand','surge','capacity','hub'],
+    r:`**Demand anomaly — FedEx Ground Midwest corridor**\n\nDetected at 03:14 AM. Volume running **34% above Q3 forecast baseline** — model flagged 6 hours before peak window.\n\n**Autonomous agent actions taken:**\n— Dynamic capacity reallocation across 6 Midwest hubs (Indianapolis, Columbus, St. Louis, Kansas City, Minneapolis, Chicago)\n— 1,240 affected enterprise and SMB customers notified proactively via automated shipment status alerts\n— SLA risk assessment run — zero breaches projected under current reallocation\n\n**Root cause (agent hypothesis, 78% confidence):** Early back-to-school volume surge + regional e-commerce retailer promotional event not captured in training data.\n\n**Residual risk:** If Midwest surge continues through Sep, November peak season model may underestimate by **8-12%**. Recommend manual capacity pre-commitment to hub partners by Sep 15. Financial exposure if not acted on: **$1.8M** in SLA penalties.` },
+  { k:['nlp','natural language','query','customer','resolution','auto','support','call center','ticket'],
+    r:`**NLP query classifier — performance report**\n\nModel: transformer fine-tuned on FedEx customer query corpus · production since Q2 2025 · processing **94,200+ queries/day** across Ground and Express customer base.\n\n**Resolution breakdown:**\n— Shipment status queries: 97.1% auto-resolved\n— Delivery exception queries: 91.4% auto-resolved\n— Billing disputes: 88.2% auto-resolved\n— Rerouting requests: 94.8% auto-resolved\n— Complex enterprise queries: 72.1% auto-resolved (28% escalated to reps)\n\n**Overall: 94.2% auto-resolution rate** vs. 68% industry benchmark.\n\n**Financial impact:** Previous cost per resolution $3.10 manual → $0.34 AI-assisted. Annualized saving: **$3.2M** on current query volume. At 80% platform adoption: saving reaches **$4.1M**.\n\nCustomer satisfaction score (CSAT) for AI-resolved queries: 4.2/5.0 — above 3.8 benchmark for human-handled queries.` },
+  { k:['roadmap','phase','timeline','launch','plan','2026','next','future','vision'],
+    r:`**PulseAI product roadmap — strategic overview**\n\n**Phase 1 — Complete (Q1-Q2 2025):**\nNLP classifier, demand GBM, Power BI dashboards, 200-account enterprise pilot. MAPE 89.3% achieved.\n\n**Phase 2 — In progress (Q3 2025):**\nFull SMB rollout, churn model live, proactive alerts, agentic auto-rerouting. Currently at 63% adoption, targeting 80% by Q4. On track.\n\n**Phase 3 — Planned Q4 2025:**\nInternational LSTM revalidation, DHL competitive gap closure, cross-border demand forecasting. Potential value: **$2.8M incremental**.\n\n**Phase 4 — Planned Q1 2026:**\nComputer vision for package condition detection, 48-hour supply chain disruption prediction, customer-facing forecast API for enterprise shippers, GenAI executive briefing generation.\n\n**3-year projected value: $24M+** compounding across phases. Phase 4 alone is projected at 180% ROI based on comparable industry deployments.` },
+  { k:['hello','hi','morning','hey','help','start','what can','overview','summary'],
+    r:`Good morning. I'm PulseAI — FedEx's agentic customer intelligence platform.\n\nI'm monitoring **1.04M shipment events** in real time across FedEx Ground, Express, and Freight networks. Three items require your attention today:\n\n🔴 **Demand anomaly** — Midwest Ground volume 34% above forecast. Agent has auto-reallocated capacity. 1,240 customers notified.\n\n🟡 **SMB churn risk** — 312 accounts flagged. $1.4M revenue at risk. 18-day intervention window open.\n\n🔵 **International model** — LSTM confidence at 72%. Revalidation needed before Q4 executive reporting.\n\nI can generate demand forecasts, ROI models, churn business cases, ML model reports, competitive analysis, or executive planning memos. What would you like to explore?` },
+  { k:['business case','justify','approval','justification','executive','memo','brief','recommendation'],
+    r:`**Business case — PulseAI Phase 2 approval request**\n\n**Problem:** FedEx processes 1M+ daily shipment events but resolves customer queries manually at $3.10/interaction and 3.8-hour average resolution time — vs. 1.2-hour industry benchmark. Demand forecasting at 74% accuracy costs $2.5M annually in capacity misallocation.\n\n**Solution:** PulseAI agentic AI platform — NLP auto-resolution (94.2%), demand forecasting (89.3% MAPE), churn prediction (84.1% precision), autonomous exception handling.\n\n**Financial case:**\n— Investment: $3.6M\n— Year 1 savings: $8.7M\n— ROI: **137%** · Payback: **7.9 months**\n— Sensitivity: 58% ROI even at pessimistic 55% adoption\n\n**Immediate action required:** 312 SMB accounts at $1.4M churn risk — 18-day window. Approve $96K intervention budget for 1,580% ROI.\n\n**Recommendation:** Approve Phase 2 full rollout + immediate SMB churn intervention. Present Phase 3 international expansion budget in Q4 planning cycle.` }
+];
+
+const FB = [
+  `Analyzing against live FedEx network data. PulseAI is currently processing **1.04M daily shipment events** across Ground, Express, and Freight — with demand forecasting running at **89.3% MAPE accuracy**, a 15-point improvement over legacy ARIMA models. For this specific query, I'd recommend a dedicated planning session to build a custom quantitative model. In the meantime — the most time-sensitive item is the SMB churn intervention: **$1.4M revenue at risk, 18-day window**. Shall I generate that business case?`,
+  `Cross-referencing your query with FedEx network intelligence. Our NLP classifier is resolving **94.2% of customer queries autonomously** today, and the demand GBM is tracking Q4 volume 34% above baseline on Midwest Ground routes. For deeper analysis on this topic, the Business Planning team typically starts with a structured ROI framework. Want me to build that quantitative model, or would a competitive gap analysis be more useful first?`,
+  `Query processed. PulseAI context: **137% projected ROI** on track, **$8.7M Year 1 value**, payback in 7.9 months. The platform is demonstrating that agentic AI at FedEx's scale — 1M+ events, 12,400+ customer accounts — requires both strong ML model validation and rigorous business planning discipline. I can generate an executive memo, a sensitivity analysis, or a segment-level forecast. What format would be most useful for your planning review?`
+];
+
+function gr(input) {
+  const l = input.toLowerCase();
+  for (const r of R) { if (r.k.some(k => l.includes(k))) return r.r; }
+  return FB[Math.floor(Math.random() * FB.length)];
+}
+
+/* ── UI HELPERS ── */
+function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(raw) {
+  return raw
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n\n/g,'</p><p style="margin-top:7px;">')
+    .replace(/\n/g,'<br>')
+    .replace(/^/,'<p>').replace(/$/,'</p>');
+}
+
+let busy = false;
+
+function setDisabled(d) {
+  const btn = document.getElementById('sendBtn');
+  const inp = document.getElementById('chatInput');
+  btn.disabled = d; inp.disabled = d; btn.style.opacity = d ? '.6' : '1';
+  btn.innerHTML = d
+    ? '<i class="ti ti-loader" style="font-size:14px;animation:spin 1s linear infinite;display:inline-block"></i> Analyzing...'
+    : '<i class="ti ti-send" style="font-size:14px"></i>Send';
+}
+
+function appendUser(text) {
+  const area = document.getElementById('chatArea');
+  const d = document.createElement('div');
+  d.className = 'mw u';
+  d.innerHTML = '<div class="ms">You</div><div class="msg u2">' + esc(text) + '</div>';
+  area.appendChild(d);
+  area.scrollTop = area.scrollHeight;
+}
+
+function streamReply(text) {
+  return new Promise(resolve => {
+    const area = document.getElementById('chatArea');
+    const wrap = document.createElement('div'); wrap.className = 'mw';
+    const bubble = document.createElement('div'); bubble.className = 'msg a';
+    bubble.innerHTML = '<span class="tdots"><span>.</span><span>.</span><span>.</span></span>';
+    wrap.innerHTML = '<div class="ms">Agent</div>';
+    wrap.appendChild(bubble);
+    area.appendChild(wrap);
+    area.scrollTop = area.scrollHeight;
+
+    setTimeout(() => {
+      bubble.innerHTML = '';
+      const words = text.split(' ');
+      let i = 0, built = '';
+      function next() {
+        if (i >= words.length) { bubble.innerHTML = fmt(built.trim()); resolve(); return; }
+        built += (i === 0 ? '' : ' ') + words[i];
+        bubble.innerHTML = fmt(built) + '<span class="cursor">▋</span>';
+        area.scrollTop = area.scrollHeight;
+        i++;
+        const w = words[i-1];
+        const delay = (w.endsWith('.') || w.endsWith(':') || w.endsWith('—') || w.endsWith('\n')) ? 65 + Math.random()*35 : 22 + Math.random()*18;
+        setTimeout(next, delay);
+      }
+      next();
+    }, 800);
+  });
+}
+
+async function ac(text) {
+  if (busy) return;
+  busy = true;
+  const ov = document.getElementById('view-overview');
+  if (!ov.classList.contains('on')) { sv('overview', document.querySelector('.nav')); }
+  appendUser(text);
+  setDisabled(true);
+  await streamReply(gr(text));
+  busy = false;
+  setDisabled(false);
+  document.getElementById('chatInput').focus();
+}
+
+function sc() {
+  const inp = document.getElementById('chatInput');
+  const v = inp.value.trim();
+  if (!v || busy) return;
+  inp.value = '';
+  ac(v);
+}
+</script>
+</body>
+</html>
